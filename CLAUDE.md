@@ -134,18 +134,67 @@ Before executing any of the following, state the action and wait for user confir
 
 ---
 
-## Adding a Tech Stack
+## Tech Stack
 
-When the project stack is decided, update the following sections in this file:
+| Concern | Choice |
+|---|---|
+| Language | Python 3.11+ |
+| AI SDK | `anthropic` ≥ 0.92.0 |
+| Env vars | `python-dotenv` via `.env` |
+| Package manager | `uv` (recommended) or `pip` |
+| Linting / formatting | `ruff` |
+| Type checking | `mypy` |
+| Testing | `pytest` + `pytest-asyncio` |
+| Pre-commit hooks | `pre-commit` (ruff + mypy) |
 
-- [ ] Language & runtime (version, toolchain)
-- [ ] Framework & key libraries
-- [ ] Package manager and install command
-- [ ] Build, lint, and test commands
-- [ ] Environment variable setup (`.env.example`)
-- [ ] Database / ORM and migration commands
-- [ ] Local dev server startup command
-- [ ] Docker / container setup (if applicable)
+### Directory layout
+
+```
+TASKADE/
+├── agents/
+│   ├── __init__.py      # exports Agent
+│   └── base.py          # Agent class — prompt caching + adaptive thinking
+├── examples/
+│   └── simple_agent.py  # tool-use demo with @beta_tool runner
+├── tests/
+│   └── test_base.py     # unit tests (mocked API client)
+├── .env.example         # copy to .env, fill in ANTHROPIC_API_KEY
+├── .gitignore
+├── .pre-commit-config.yaml
+└── pyproject.toml       # deps + ruff / mypy / pytest config
+```
+
+### Setup
+
+```sh
+cp .env.example .env          # add your ANTHROPIC_API_KEY
+
+# uv (recommended — fast, no separate venv step)
+uv sync --dev
+
+# or pip
+pip install -e ".[dev]"
+
+# optional: install git hooks
+pre-commit install
+```
+
+### Daily commands
+
+```sh
+pytest                        # run tests
+ruff check --fix . && ruff format .   # lint + format
+mypy agents examples tests    # type-check
+python examples/simple_agent.py       # run the demo
+```
+
+### Key conventions
+
+- Use `claude-opus-4-6` as the default model
+- Enable `thinking={"type": "adaptive"}` for non-trivial tasks
+- Cache system prompts with `cache_control: {"type": "ephemeral"}` to reduce costs
+- Use the `@beta_tool` decorator and `client.beta.messages.tool_runner()` for tool use
+- Never hard-code `ANTHROPIC_API_KEY` — read from `os.environ` after `load_dotenv()`
 
 ---
 
@@ -156,3 +205,4 @@ When the project stack is decided, update the following sections in this file:
 | 2025-10-25 | Repository created under Apache 2.0 | Open-source friendly license |
 | 2025-10-25 | `agent.md` added for Jules | Initial AI-agent guidance |
 | 2026-04-14 | `CLAUDE.md` added | Unified AI-assistant reference; supersedes `agent.md` |
+| 2026-04-15 | Python agent workspace scaffolded | Anthropic SDK, ruff, mypy, pytest, pre-commit |
